@@ -355,6 +355,14 @@ class TinyLoraModel(BaseTuner):
         return to_return
 
     @classmethod
+    def _remove_adapter_name_from_key(cls, key: str, adapter_name: str) -> str:
+        # The shared vectors have already had their adapter name removed in _get_adapter_state_dict.
+        # Their trailing numeric group index must not be mistaken for a numeric adapter name.
+        if key.startswith("base_model.tinylora_v."):
+            return key
+        return super()._remove_adapter_name_from_key(key, adapter_name)
+
+    @classmethod
     def _remap_adapter_state_dict_for_load(cls, model, config, adapter_name, state_dict):
         # Handle tinylora_v keys separately since they use a nested structure that doesn't follow the standard
         # "{prefix}.{adapter_name}" pattern: the saved keys are like "base_model.tinylora_v.{idx}" and we need to
